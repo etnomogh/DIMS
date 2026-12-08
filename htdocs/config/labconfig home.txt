@@ -1,0 +1,378 @@
+<?php
+// Include required legacy PHP components
+include("redirect.php");
+include("includes/new_image.php");
+include("includes/db_lib.php");
+include("includes/header.php");
+include("includes/random.php");
+include("includes/stats_lib.php");
+include("../AntiXSS.php");
+require_once(dirname(__FILE__).'/../includes/composer.php');
+include_once("includes/field_order_update.php");
+
+LangUtil::setPageId("lab_config_home");
+putUILog('lab_config_home', 'X', basename($_SERVER['REQUEST_URI'], ".php"), 'X', 'X', 'X');
+
+$script_elems->enableTableSorter();
+$script_elems->enableJQueryForm();
+
+$lab_config_id = $_REQUEST['id'];
+$user = get_user_by_id($_SESSION['user_id']);
+if (!(is_country_dir($user) || is_super_admin($user))) {
+    $saved_db = DbUtil::switchToGlobal();
+    $query = "SELECT lab_config_id FROM lab_config WHERE admin_user_id = ".$_SESSION['user_id'].
+    " OR lab_config_id IN ( SELECT lab_config_id FROM lab_config_access WHERE user_id='".$_SESSION['user_id'] .
+    "') ORDER BY name";
+    $record = query_associative_one($query);
+    $labId = $record['lab_config_id'];
+    if ($labId != $lab_config_id) {
+        echo "<div class='unauthorized-container'>You are not authorized to access the configuration.</div>";
+        include("includes/footer.php");
+        die();
+    }
+    DbUtil::switchRestore($saved_db);
+}
+
+$lab_config = LabConfig::getById($lab_config_id);
+if ($lab_config == null) {
+    echo "<div class='alert alert-warning'>".LangUtil::$generalTerms['MSG_NOTFOUND']."</div>";
+    include("includes/footer.php");
+    return;
+}
+
+$field_odering_patients = field_order_update::install_first_order($lab_config, 1, $lab_config_id);
+$field_odering_specimen = field_order_update::install_first_order($lab_config, 2, $lab_config_id);
+?>
+
+<!-- Modern Component Styles -->
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --bg-surface: #ffffff;
+  --bg-app: #f8fafc;
+  --border-color: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --radius-md: 8px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Main Dashboard Container Layout */
+.app-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1.5rem;
+  max-width: 1400px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+/* Modernized Sidebar Navigation */
+.sidebar-nav {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+  height: fit-content;
+}
+
+.nav-group-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  margin: 1.25rem 0 0.5rem 0.5rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover, .nav-item.active {
+  background-color: #eff6ff;
+  color: var(--primary);
+}
+
+.nav-item.active {
+  font-weight: 600;
+}
+
+/* Submenu Styling */
+.submenu {
+  margin-left: 1rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--border-color);
+  display: none;
+}
+
+.submenu.open {
+  display: block;
+}
+
+.submenu .nav-item {
+  font-size: 0.8125rem;
+  padding: 0.4rem 0.5rem;
+}
+
+/* Content Area */
+.content-area {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Modern Card Layouts */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+}
+
+/* Unified Notifications */
+.status-toast {
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-toast.success {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+/* Drag & Drop Modern List */
+.sortable-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sortable-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: var(--radius-md);
+  cursor: grab;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.sortable-list li:active {
+  cursor: grabbing;
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary);
+}
+
+.drag-handle {
+  color: var(--text-muted);
+  user-select: none;
+}
+</style>
+
+<!-- Main Container -->
+<div class="app-layout">
+  
+  <!-- Left Navigation Sidebar -->
+  <aside class="sidebar-nav">
+    <a href="javascript:right_load(1, 'site_info_div');" id="option1" class="nav-item active">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+      <?php echo LangUtil::$pageTerms['MENU_SUMMARY']; ?>
+    </a>
+
+    <?php if (is_super_admin($user) || is_country_dir($user)) { ?>
+      <div class="nav-group-title">Administration</div>
+      <a href="javascript:right_load(9, 'misc_div');" id="option9" class="nav-item">
+        <?php echo LangUtil::$pageTerms['MENU_GENERAL']; ?>
+      </a>
+      <a href="javascript:right_load(7, 'change_admin_div');" id="option7" class="nav-item">
+        <?php echo LangUtil::$pageTerms['MENU_MGR']; ?>
+      </a>
+      <a href="javascript:right_load(6, 'del_config_div');" id="option6" class="nav-item">
+        <?php echo LangUtil::$pageTerms['MENU_DEL']; ?>
+      </a>
+    <?php } ?>
+
+    <div class="nav-group-title">Configuration</div>
+
+    <a href="javascript:toggleSubmenu('test_setup');" class="nav-item">
+      <?php echo LangUtil::$pageTerms['Tests']; ?>
+    </a>
+    <div id="test_setup" class="submenu">
+      <a href="javascript:right_load(2, 'st_types_div');" id="option2" class="nav-item">
+        <?php echo LangUtil::$pageTerms['MENU_ST_TYPES']; ?>
+      </a>
+      <a href="javascript:right_load(5, 'target_tat_div');" id="option5" class="nav-item">
+        <?php echo LangUtil::$pageTerms['MENU_TAT']; ?>
+      </a>
+      <a href="remarks_edit.php?id=<?php echo $_REQUEST['id']; ?>" class="nav-item">
+        Results Interpretation
+      </a>
+    </div>
+
+    <a href="javascript:right_load(21, 'search_div');" id="option21" class="nav-item">Search</a>
+
+    <a href="javascript:toggleSubmenu('report_setup');" class="nav-item">
+      <?php echo LangUtil::$pageTerms['Reports']; ?>
+    </a>
+    <div id="report_setup" class="submenu">
+      <a href="javascript:right_load(8, 'agg_report_div');" id="option8" class="nav-item">
+        <?php echo LangUtil::$pageTerms['MENU_INFECTION']; ?>
+      </a>
+      <a href="javascript:right_load(36, 'grouped_count_div');" id="option36" class="nav-item">
+        Grouped Reports
+      </a>
+      <a href="javascript:right_load(11, 'report_config_div');" id="option11" class="nav-item">
+        <?php echo LangUtil::$pageTerms['MENU_REPORTCONFIG']; ?>
+      </a>
+      <a href="javascript:right_load(40, 'patient_fields_config_div');" id="option40" class="nav-item">
+        Order Patient Fields
+      </a>
+    </div>
+
+    <a href="javascript:right_load(54, 'batch_results_div');" id="option54" class="nav-item">
+      <?php echo LangUtil::$pageTerms['Results']; ?>
+    </a>
+    <a href="javascript:right_load(15, 'inventory_div');" id="option15" class="nav-item">
+      <?php echo LangUtil::$pageTerms['Inventory']; ?>
+    </a>
+    <a href="javascript:right_load(28, 'barcode_div');" id="option28" class="nav-item">Barcode Settings</a>
+    <a href="javascript:right_load(22, 'billing_div');" id="option22" class="nav-item">Billing</a>
+    <a href="javascript:right_load(3, 'users_div');" id="option3" class="nav-item">
+      <?php echo LangUtil::$pageTerms['MENU_USERS']; ?>
+    </a>
+    <a href="javascript:right_load(4, 'fields_div');" id="option4" class="nav-item">
+      <?php echo LangUtil::$pageTerms['MENU_CUSTOM']; ?>
+    </a>
+    <a href="javascript:language_div_load();" id="option19" class="nav-item">
+      <?php echo LangUtil::getPageTerm("MODIFYLANG"); ?>
+    </a>
+  </aside>
+
+  <!-- Right Panel Content Area -->
+  <main class="content-area">
+    
+    <!-- Status Messages Display -->
+    <div id="main_msg" class="status-toast success" style="display:none;"></div>
+    <div id="user_acc_msg" class="status-toast success" style="display:none;"></div>
+
+    <!-- Summary Tab Pane -->
+    <section id="site_info_div" class="right_pane">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><?php echo LangUtil::$pageTerms['MENU_SUMMARY']; ?></h2>
+          <button class="btn btn-sm btn-outline" onclick="openHelp('Summary_config')">Page Help</button>
+        </div>
+        <div class="card-body">
+          <?php $page_elems->getLabConfigInfo($lab_config->id); ?>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Registration Fields Tab Pane -->
+    <section id="fields_div" class="right_pane" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><?php echo LangUtil::$pageTerms['MENU_CUSTOM']; ?></h2>
+          <button class="btn btn-secondary" onclick="openFieldReorderModal('patients')">
+            Reorder Fields
+          </button>
+        </div>
+        <div class="card-body">
+          <div id="ofield_summary">
+            <?php $page_elems->getRegistrationFieldsSummary($lab_config); ?>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+  </main>
+</div>
+
+<!-- Modernized Reorder Patient Fields Modal -->
+<div id="dialog-form-patients" title="Customize Field Order" style="display:none;">
+  <p class="text-muted" style="font-size:0.875rem; margin-bottom:1rem;">
+    Drag and drop items below to reorder fields as they will appear on registration forms.
+  </p>
+  <ul id="sortablePatients" class="sortable-list">
+    <?php
+    $field_odering_form_names = explode(',', $field_odering_patients->form_field_inOrder);
+    foreach ($field_odering_form_names as $value) {
+        if(!empty(trim($value))) {
+            echo "<li><span class='drag-handle'>⋮⋮</span><span>".htmlspecialchars($value)."</span></li>";
+        }
+    }
+    ?>
+  </ul>
+</div>
+
+<!-- Interface Script Adapter -->
+<script type="text/javascript">
+function toggleSubmenu(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.toggle('open');
+  }
+}
+
+function openFieldReorderModal(type) {
+  if (type === 'patients') {
+    $("#dialog-form-patients").dialog("open");
+  } else {
+    $("#dialog-form-specimen").dialog("open");
+  }
+}
+
+// Preserve existing JavaScript logic mappings smoothly
+$(document).ready(function() {
+  $('.menu_option, .nav-item').click(function() {
+    $('.nav-item').removeClass('active');
+    $(this).addClass('active');
+  });
+});
+</script>

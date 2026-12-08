@@ -1,0 +1,42 @@
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT lab_config_id FROM lab_config WHERE admin_user_id='504'
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT  a.user_id, a.username, a.password,a.actualname, a.email, a.created_by, a.ts, a.lab_config_id, a.level, a.phone, a.lang_id, b.value as rwoptions
+	FROM user a, user_config b  WHERE a.user_id = b.user_id and b.parameter = 'rwoptions' and a.user_id=504 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT lab_config_id FROM user WHERE user_id='504'
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT country FROM lab_config where lab_config_id = 12 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT * FROM lab_config WHERE admin_user_id=504 OR lab_config_id IN ( 	SELECT lab_config_id FROM user 	WHERE user_id=504 ) ORDER BY name
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT  a.user_id, a.username, a.password,a.actualname, a.email, a.created_by, a.ts, a.lab_config_id, a.level, a.phone, a.lang_id, b.value as rwoptions
+	FROM user a, user_config b  WHERE a.user_id = b.user_id and b.parameter = 'rwoptions' and a.user_id=504 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT lab_config_id FROM user WHERE user_id='504'
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT country FROM lab_config where lab_config_id = 12 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT * FROM lab_config WHERE admin_user_id=504 OR lab_config_id IN ( 	SELECT lab_config_id FROM user 	WHERE user_id=504 ) ORDER BY name
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT  a.user_id, a.username, a.password,a.actualname, a.email, a.created_by, a.ts, a.lab_config_id, a.level, a.phone, a.lang_id, b.value as rwoptions
+	FROM user a, user_config b  WHERE a.user_id = b.user_id and b.parameter = 'rwoptions' and a.username='pette_admin1' LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT lab_config_id FROM user WHERE user_id='504'
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT country FROM lab_config where lab_config_id = 12 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT  a.user_id, a.username, a.password,a.actualname, a.email, a.created_by, a.ts, a.lab_config_id, a.level, a.phone, a.lang_id, b.value as rwoptions
+	FROM user a, user_config b  WHERE a.user_id = b.user_id and b.parameter = 'rwoptions' and a.user_id=504 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT lab_config_id FROM user WHERE user_id='504'
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT country FROM lab_config where lab_config_id = 12 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT * FROM lab_config WHERE admin_user_id=504 OR lab_config_id IN ( 	SELECT lab_config_id FROM user 	WHERE user_id=504 ) ORDER BY name
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT  a.user_id, a.username, a.password,a.actualname, a.email, a.created_by, a.ts, a.lab_config_id, a.level, a.phone, a.lang_id, b.value as rwoptions
+	FROM user a, user_config b  WHERE a.user_id = b.user_id and b.parameter = 'rwoptions' and a.user_id=504 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT lab_config_id FROM user WHERE user_id='504'
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT country FROM lab_config where lab_config_id = 12 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT * FROM lab_config WHERE admin_user_id=504 OR lab_config_id IN ( 	SELECT lab_config_id FROM user 	WHERE user_id=504 ) ORDER BY name
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT  a.user_id, a.username, a.password,a.actualname, a.email, a.created_by, a.ts, a.lab_config_id, a.level, a.phone, a.lang_id, b.value as rwoptions
+	FROM user a, user_config b  WHERE a.user_id = b.user_id and b.parameter = 'rwoptions' and a.user_id=504 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT lab_config_id FROM user WHERE user_id='504'
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT country FROM lab_config where lab_config_id = 12 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT * FROM lab_config WHERE admin_user_id=504 OR lab_config_id IN ( 	SELECT lab_config_id FROM user 	WHERE user_id=504 ) ORDER BY name
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT  a.user_id, a.username, a.password,a.actualname, a.email, a.created_by, a.ts, a.lab_config_id, a.level, a.phone, a.lang_id, b.value as rwoptions
+	FROM user a, user_config b  WHERE a.user_id = b.user_id and b.parameter = 'rwoptions' and a.user_id=504 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT lab_config_id FROM user WHERE user_id='504'
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT country FROM lab_config where lab_config_id = 12 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT * FROM lab_config WHERE admin_user_id=504 OR lab_config_id IN ( 	SELECT lab_config_id FROM user 	WHERE user_id=504 ) ORDER BY name
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT  a.user_id, a.username, a.password,a.actualname, a.email, a.created_by, a.ts, a.lab_config_id, a.level, a.phone, a.lang_id, b.value as rwoptions
+	FROM user a, user_config b  WHERE a.user_id = b.user_id and b.parameter = 'rwoptions' and a.user_id=504 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT lab_config_id FROM user WHERE user_id='504'
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT country FROM lab_config where lab_config_id = 12 LIMIT 1
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT * FROM lab_config WHERE admin_user_id=504 OR lab_config_id IN ( 	SELECT lab_config_id FROM user 	WHERE user_id=504 ) ORDER BY name
+2026-08-04 07:55:18	pette_admin1	blis_revamp	SELECT * FROM version_data WHERE version = '3.8' LIMIT 1
+2026-08-04 07:55:50	pette_admin1	blis_12	INSERT INTO user_feedback (user_id, rating, comments) VALUES (504, 3, '')

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<faq>
+    <title>BLIS Frequently Asked Questions</title>
+    <item>
+        <question>How do I reset a user password?</question>
+        <answer>Go to User Management in the admin menu, select the target user, and click 'Reset Password'.</answer>
+    </item>
+    <item>
+        <question>What should I do if the database backup fails?</question>
+        <answer>Ensure that the backup directory has read/write permissions and sufficient storage space.</answer>
+    </item>
+    <item>
+        <question>Can BLIS run without an internet connection?</question>
+        <answer>Yes, BLIS is designed to run completely offline on a local network server.</answer>
+    </item>
+</faq>

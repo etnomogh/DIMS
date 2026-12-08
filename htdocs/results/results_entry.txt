@@ -1,0 +1,308 @@
+<div class="results-container">
+  <!-- Left Navigation Sidebar -->
+  <div class="results-sidebar">
+    <?php if($user_level != $LIS_VERIFIER){ ?>
+      <a href="javascript:right_load('specimen_results');" title="Enter Test Results for a Single Specimen" class="menu_option" id="specimen_results_menu">
+        <?php echo LangUtil::$pageTerms['MENU_SINGLESPECIMEN']; ?>
+      </a>
+      <a href="javascript:right_load('batch_results');" title="Enter Test Results for a Batch of Specimens" class="menu_option" id="batch_results_menu">
+        <?php echo LangUtil::$pageTerms['MENU_BATCHRESULTS']; ?>
+      </a>
+    <?php } ?>
+    
+    <a href="javascript:right_load('verify_results');" title="Verify Test Results" class="menu_option" id="verify_results_menu">
+      <?php echo LangUtil::$pageTerms['MENU_VERIFYRESULTS']; ?>
+    </a>
+    
+    <?php if($SHOW_REPORT_RESULTS === true) { ?>
+      <a href="javascript:right_load('report_results');" title="Mark Test Results as Reported to Patient/Doctor" class="menu_option" id="report_results_menu">
+        <?php echo LangUtil::$pageTerms['MENU_REPORTRESULTS']; ?>
+      </a>
+    <?php } ?>
+
+    <a href="javascript:right_load('worksheet_div');" title="Generate worksheet with a list of pending specimens" class="menu_option" id="worksheet_div_menu">
+      <?php echo LangUtil::$pageTerms['MENU_WORKSHEET']; ?>
+    </a>
+    
+    <a href="javascript:right_load('labsection_div');" title="Enter Results by Lab Sections" class="menu_option" id="labsection_div_menu">
+      <?php echo LangUtil::$pageTerms['MENU_LABSECTION']; ?>
+    </a>
+
+    <div id="worksheet_link"></div>
+  </div>
+  <!-- Right Main Content Area -->
+  <div class="results-main-content">
+    
+    <!-- Worksheet Results Pane -->
+    <div id="worksheet_results" class="results_subdiv card-pane" style="display:none;">
+      <h3>Worksheet Results</h3>
+      <form name="fetch_worksheet" id="fetch_worksheet" class="form-grid-inline">
+        <label for="worksheet_num">Worksheet#</label>
+        <input type="text" name="worksheet_num" id="worksheet_num" />
+        <button type="button" class="btn-primary" onclick="fetch_worksheets();">Fetch</button>
+      </form>
+      <div id="worksheet"></div>
+    </div>
+
+	<!-- Single Specimen Entry Pane -->
+    <div id="specimen_results" class="results_subdiv card-pane" style="display:none;">
+      <h3><?php echo LangUtil::$pageTerms['MENU_SINGLESPECIMEN']; ?></h3>
+      <form name="fetch_specimen_form" id="fetch_specimen_form">
+        <div class="form-grid-inline">
+          <select name="resultfetch_attrib" id="resultfetch_attrib" onchange="javascript:hideCondition(this.value);">
+            <?php
+              $hide_patient_name = true;
+              if($_SESSION['user_level'] == $LIS_TECH_SHOWPNAME) {
+                $hide_patient_name = false;
+              }
+              $page_elems->getPatientSearchAttribSelect($hide_patient_name);
+              if($_SESSION['s_addl'] != 0) {
+            ?>
+              <option value='5'><?php echo LangUtil::$generalTerms['SPECIMEN_ID']; ?></option>
+            <?php } ?>
+          </select>
+
+          <select name="h_attrib" id="h_attrib">
+            <?php $page_elems->getPatientSearchCondition(); ?>
+          </select>
+
+          <input type="text" name="specimen_id" id="specimen_id" placeholder="Enter ID or search value..." />
+        </div>
+
+		<div class="form-grid-inline">
+          <button type="button" id="fetch_specimen_button" class="btn-primary" onclick="fetch_specimen();">
+            <?php echo LangUtil::$generalTerms['CMD_SEARCH']; ?>
+          </button>
+          <span id="fetch_progress_bar" class="spinner-wrapper" style="display:none;">
+            <?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SEARCHING']); ?>
+          </span>
+        </div>
+      </form>
+
+      <div id="fetched_patient_entry"></div>
+      <div id="fetched_specimen">
+        <?php if(isset($_REQUEST['ajax_response'])) echo $_REQUEST['ajax_response']; ?>
+      </div>
+    </div>
+
+    <!-- Import Results Pane -->
+    <div id="import_results" class="results_subdiv card-pane" style="display:none;">
+      <h3>Import Results</h3>
+      <form name="form_import" id="form_import" action="" method="POST" enctype="multipart/form-data" class="form-grid">
+        <label for="mc_type">Machine Type</label>
+        <input type="text" name="mc_type" id="mc_type" />
+
+        <label for="file_path">File</label>
+        <input type="file" name="file_path" id="file_path" />
+
+        <div></div>
+        <div>
+          <button type="button" name="submit_import" class="btn-primary">Import Results</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Batch Results Pane -->
+    <div id="batch_results" class="results_subdiv card-pane" style="display:none;">
+      <h3><?php echo LangUtil::$pageTerms['MENU_BATCHRESULTS']; ?></h3>
+      
+      <div class="form-grid" style="margin-bottom: 1.5rem;">
+        <label for="batch_test_type"><?php echo LangUtil::$generalTerms['TEST_TYPE']; ?></label>
+        <select id="batch_test_type">
+          <option value=""><?php echo LangUtil::$generalTerms['SELECT_ONE']; ?>..</option>
+          <?php $page_elems->getTestTypesSelect($_SESSION['lab_config_id']); ?>
+        </select>
+
+        <label><?php echo LangUtil::$generalTerms['FROM_DATE']; ?></label>
+        <div>
+          <?php
+            $today = date("Y-m-d");
+            $today_array = explode("-", $today);
+            $monthago_date = date("Y-m-d", strtotime(date("Y-m-d", strtotime($today)) . " -270 days"));
+            $monthago_array = explode("-", $monthago_date);
+            $name_list = array("yyyy_from", "mm_from", "dd_from");
+            $id_list = array("yyyy_from", "mm_from", "dd_from");
+            $value_list = $monthago_array;
+            $page_elems->getDatePicker($name_list, $id_list, $value_list);
+          ?>
+        </div>
+
+        <label><?php echo LangUtil::$generalTerms['TO_DATE']; ?></label>
+        <div>
+          <?php
+            $name_list = array("yyyy_to", "mm_to", "dd_to");
+            $id_list = array("yyyy_to", "mm_to", "dd_to");
+            $value_list = $today_array;
+            $page_elems->getDatePicker($name_list, $id_list, $value_list);
+          ?>
+        </div>
+
+        <div></div>
+        <div class="form-grid-inline">
+          <button type="button" class="btn-primary" onclick="javascript:get_batch_form();">
+            <?php echo LangUtil::$generalTerms['CMD_SEARCH']; ?>
+          </button>
+          <span id="batch_progress_form" class="spinner-wrapper" style="display:none">
+            <?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_FETCHING']); ?>
+          </span>
+        </div>
+      </div>
+
+      <span id="batch_result_error" class="error_string" style="display:none;">
+        <?php echo LangUtil::$generalTerms['MSG_SELECT_TTYPE']; ?>
+      </span>
+
+      <div id="batch_form_div"></div>
+    </div>
+
+    <!-- Verify Results Pane -->
+    <div id="verify_results" class="results_subdiv card-pane" style="display:none;">
+      <h3><?php echo LangUtil::$pageTerms['MENU_VERIFYRESULTS']; ?></h3>
+      <form name="verify_results_form" id="verify_results_form" action="results_verify.php" method="post">
+        <div class="form-grid-inline">
+          <label for="verify_test_type" style="width: auto; font-weight: 500; min-width: 80px;">
+            <?php echo LangUtil::$generalTerms['TEST_TYPE']; ?>
+          </label>
+          <select id="verify_test_type" name="t_type">
+            <option value=""><?php echo LangUtil::$generalTerms['SELECT_ONE']; ?>..</option>
+            <?php $page_elems->getTestTypesSelect($_SESSION['lab_config_id']); ?>
+          </select>
+          <button type="button" class="btn-primary" onclick="javascript:get_verification_form();">
+            <?php echo LangUtil::$generalTerms['CMD_SEARCH']; ?>
+          </button>
+          <span id="verify_progress_form" class="spinner-wrapper" style="display:none">
+            <?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_FETCHING']); ?>
+          </span>
+        </div>
+
+        <span id="verify_result_error" class="error_string" style="display:none;">
+          <?php echo LangUtil::$generalTerms['MSG_SELECT_TTYPE']; ?>
+        </span>
+      </form>
+
+      <div id="verify_form_div"></div>
+    </div>
+
+    <!-- Control Testing Pane -->
+    <div id="control_testing" class="results_subdiv card-pane" style="display:none;">
+      <h3><?php echo LangUtil::$generalTerms['CONTROL_TESTING_RESULTS']; ?></h3>
+      <form name="control_testing_form" id="control_testing_form" action="control_testing_entry.php" method="post" class="form-grid">
+        <label for="verify_test_type_control"><?php echo LangUtil::$generalTerms['TEST_TYPE']; ?></label>
+        <div>
+          <select id="verify_test_type_control" name="t_type">
+            <option value=""><?php echo LangUtil::$generalTerms['SELECT_ONE']; ?>..</option>
+            <?php $page_elems->getTestTypesSelect($_SESSION['lab_config_id']); ?>
+          </select>
+          <span id="control_testing_error" class="error_string" style="display:none;">
+            <?php echo LangUtil::$generalTerms['MSG_SELECT_TTYPE']; ?>
+          </span>
+        </div>
+
+        <label>Result</label>
+        <div>
+          <label style="display:inline; width:auto; float:none;"><input type="radio" name="controlTesting" id="controlTesting" value="Pass" checked /> Pass</label>
+          &nbsp;&nbsp;
+          <label style="display:inline; width:auto; float:none;"><input type="radio" name="controlTesting" id="controlTesting" value="Fail" /> Fail</label>
+        </div>
+
+        <div></div>
+        <div>
+          <button type="button" class="btn-primary" onclick="javascript:verify_control_selection();">
+            <?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>
+          </button>
+        </div>
+      </form>
+
+      <div id="control_testing_div"></div>
+      <div class="clean-orange" id="control_result_done" style="display:none;"></div>
+    </div>
+
+    <!-- Worksheet Generation Pane -->
+    <div id="worksheet_div" class="results_subdiv card-pane" style="display:none;">
+      <h3><?php echo LangUtil::$pageTerms['MENU_WORKSHEET']; ?></h3>
+      <form name="worksheet_form" id="worksheet_form" action="worksheet.php" method="post" target="_blank" class="form-grid">
+        <label for="cat_code"><?php echo LangUtil::$generalTerms['LAB_SECTION']; ?></label>
+        <select name="cat_code" id="cat_code">
+          <?php $page_elems->getTestCategorySelect(); ?>
+        </select>
+
+        <label for="worksheet_test_type"><?php echo LangUtil::$generalTerms['TEST_TYPE']; ?><br><small>OR</small></label>
+        <select id="worksheet_test_type" name="t_type">
+          <?php $page_elems->getTestTypesSelect($_SESSION['lab_config_id']); ?>
+        </select>
+
+        <label for="worksheet_custom_type"><?php echo LangUtil::$pageTerms['CUSTOM_WORKSHEET']; ?></label>
+        <select id="worksheet_custom_type" name="w_type">
+          <option value=""><?php echo LangUtil::$generalTerms['SELECT_ONE']; ?></option>
+          <?php 
+            $lab_config = LabConfig::getById($_SESSION['lab_config_id']);
+            $page_elems->getCustomWorksheetSelect($lab_config); 
+          ?>
+        </select>
+
+        <label><?php echo LangUtil::$pageTerms['BLANK_WORKSHEET']; ?>?</label>
+        <div>
+          <label style="display:inline; width:auto; float:none;"><input type="radio" name="is_blank" value="Y" /> <?php echo LangUtil::$generalTerms['YES']; ?></label>
+          &nbsp;&nbsp;
+          <label style="display:inline; width:auto; float:none;"><input type="radio" name="is_blank" value="N" checked /> <?php echo LangUtil::$generalTerms['NO']; ?></label>
+        </div>
+
+        <label id="num_rows_row" style="display:none;" for="num_rows"><?php echo LangUtil::$pageTerms['NUM_ROWS']; ?></label>
+        <input type="text" name="num_rows" id="num_rows" value="10" />
+
+        <div></div>
+        <div class="form-grid-inline">
+          <button type="button" class="btn-primary" onclick="javascript:get_worksheet();">
+            <?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>
+          </button>
+          <span id="worksheet_progress_form" class="spinner-wrapper" style="display:none">
+            <?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_FETCHING']); ?>
+          </span>
+          <span id="worksheet_error" class="error_string" style="display:none;">
+            <?php echo LangUtil::$generalTerms['MSG_SELECT_TTYPE']; ?>
+          </span>
+        </div>
+      </form>
+    </div>
+
+    <!-- Lab Section Pane -->
+    <div id="labsection_div" class="results_subdiv card-pane" style="display:none;">
+      <h3><?php echo LangUtil::$pageTerms['MENU_LABSECTION']; ?></h3>
+      <form name="labsection_form" id="labsection_form" action="" class="form-grid-inline">
+        <label for="cat_code_labsection" style="width: auto; font-weight: 500;"><?php echo LangUtil::$generalTerms['LAB_SECTION']; ?></label>
+        <select name="cat_code_labsection" id="cat_code_labsection">
+          <?php $page_elems->getTestCategorySelect(); ?>
+        </select>
+        <button type="button" class="btn-primary" onclick="fetch_specimen_by_lab_section()">Submit</button>
+
+        <span id="fetch_progress_bar_labsection" class="spinner-wrapper" style="display:none;">
+          <?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SEARCHING']); ?>
+        </span>
+      </form>
+
+      <div id="labsection_results_div" style="margin-top: 1rem;"></div>
+      <div id="fetched_specimen_labsetion">
+        <?php if(isset($_REQUEST['ajax_response'])) echo $_REQUEST['ajax_response']; ?>
+      </div>
+    </div>
+
+    <!-- Unreported Results Pane -->
+    <?php if($SHOW_REPORT_RESULTS === true) { ?>
+      <div id="report_results" class="results_subdiv card-pane" style="display:none;">
+        <div class="form-grid-inline" style="justify-content: space-between;">
+          <h3 style="margin: 0; border: none; padding: 0;"><?php echo LangUtil::$pageTerms['MENU_REPORTRESULTS']; ?></h3>
+          <span id="report_results_load_progress" class="spinner-wrapper">
+            <?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_FETCHING']); ?>
+          </span>
+        </div>
+        <div id="report_results_container" style="margin-top: 1.25rem;"></div>
+      </div>
+    <?php } ?>
+
+  </div>
+</div>
+
+<form id='ajax_redirect' method='post' action='results_entry.php'>
+	<input type='hidden' name='sid_redirect' id='sid_redirect' value='' />
+	<input type='hidden' name='ajax_response' id='ajax_response' value='' />
+</form>

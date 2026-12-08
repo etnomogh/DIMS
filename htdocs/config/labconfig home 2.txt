@@ -1,0 +1,490 @@
+<th>&nbsp;&nbsp; Action &nbsp;&nbsp;</th>
+                                        </tr>
+                                        <?php
+                                        $row_id = 1;
+                                        // Fix 1: Initialize array to prevent PHP 8 TypeError
+                                        $alreadyExistingExchangeRates = array(); 
+                                        
+                                        if (!empty($exchangeRates)) {
+                                            foreach ($exchangeRates as $rate) {
+                                                $alreadyExistingExchangeRates[] = $rate->getCurrencyTo();
+                                                ?>
+                                                <tr>
+                                                    <td id="currency<?php echo $row_id; ?>" align="center"><?php echo $rate->getCurrencyTo(); ?></td>
+                                                    <td align="center"><input type="text" id="exchangeRate<?php echo $row_id; ?>" value="<?php echo $rate->getExchangeRate(); ?>" size="5"/></td>
+                                                    <td align="center">
+                                                        <a href="javascript:updateCurrencyRatio(<?php echo $row_id; ?>);"><?php echo LangUtil::$generalTerms['CMD_UPDATE']; ?></a> | 
+                                                        <a href="javascript:deleteCurrencyRatio(<?php echo $row_id; ?>);"><?php echo LangUtil::$generalTerms['CMD_DELETE']; ?></a>
+                                                    </td>
+                                                </tr>
+                                                <?php
+                                                $row_id++;
+                                            }
+                                        }
+                                        ?>
+                                        </table>
+                                        </div>
+                                        <?php } ?>
+                                        <br>
+                                        <?php if (isset($allCurrencies) && count($allCurrencies) > count($alreadyExistingExchangeRates) + 1) { ?>
+                                            <a href="javascript:addCurrencyRatio();" id="add_currency_ratio_link">+ Add Exchange Rate Ratio</a>
+                                            <div id="addCurrencyRatioDiv" style="display:none; margin-top:10px;">
+                                                Add 1 <?php echo $defaultCurrency->getCurrencyFrom(); ?> = 
+                                                <input type="text" id="added_currency_rate" size="4"/>
+                                                <select id="added_currency">
+                                                <?php
+                                                foreach ($allCurrencies as $currency) {
+                                                    if ($currency->getCurrencyFrom() != $defaultCurrency->getCurrencyFrom() && !in_array($currency->getCurrencyFrom(), $alreadyExistingExchangeRates)) {
+                                                        echo "<option value='".$currency->getCurrencyFrom()."'>".$currency->getCurrencyFrom()."</option>";
+                                                    }
+                                                }
+                                                ?>
+                                                </select>
+                                                &nbsp;&nbsp;
+                                                <input type="button" value="<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>" onclick="add_new_currency_ratio(1);"/>
+                                                <input type="button" value="<?php echo LangUtil::$generalTerms['CMD_CANCEL']; ?>" onclick="add_new_currency_ratio(0);"/>
+                                            </div>
+                                        <?php } ?>
+                                        <?php } ?>
+                                        </div>
+                                        <br>
+                                        <input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='submit_billing_update()' />
+                                        &nbsp;&nbsp;
+                                        <a href="javascript:add_new_currency(1);" id="add_new_currency_link">+ <?php echo LangUtil::$generalTerms['ADD_NEW_CURRENCY']; ?></a>
+                                        <span id='billing_progress' style='display:none;'>
+                                            <?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+                                        </span>
+                                    </form>
+
+                                    <div id="new_currency" style="display:none; margin-top:15px;" class="pretty_box">
+                                        <b><?php echo LangUtil::$generalTerms['ADD_NEW_CURRENCY']; ?></b><br><br>
+                                        Name: <input type="text" id="new_currency_name" />
+                                        <input type="button" value="<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>" onclick="submit_new_currency();"/>
+                                        <input type="button" value="<?php echo LangUtil::$generalTerms['CMD_CANCEL']; ?>" onclick="add_new_currency(0);"/>
+                                    </div>
+                                </div>
+
+				<div class='right_pane' id='fields_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#RegistrationFields_config'>Page Help</a></p>
+					<b><?php echo LangUtil::$pageTerms['MENU_CUSTOM']; ?></b>
+					| <a href='javascript:toggle_ofield_div();' id='ofield_toggle_link'><?php echo LangUtil::$generalTerms['CMD_EDIT']; ?></a>
+					<br><br>
+					<div id='cfield_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					
+					<div id='ofield_summary'>
+						<?php $page_elems->getRegistrationFieldsSummary($lab_config); ?>
+					</div>
+					
+					<div id='ofield_form_div' style='display:none;'>
+						<form id='otherfields_form' name='otherfields_form' action='ajax/otherfields_update.php' method='post'>
+							<input type='hidden' name='lab_config_id' value='<?php echo $lab_config->id; ?>'></input>
+							<?php $page_elems->getRegistrationFieldsForm($lab_config); ?>
+							<br>
+							<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='submit_otherfields()'/>
+							&nbsp;&nbsp;
+							<span id='otherfields_progress' style='display:none;'>
+								<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+							</span>
+						</form>
+					</div>
+				</div>
+
+				<div class='right_pane' id='doctor_fields_div' style='display:none;margin-left:10px;'>
+					<b>Doctor Registration Fields</b>
+					| <a href='javascript:doctor_toggle_ofield_div();' id='doctor_ofield_toggle_link'><?php echo LangUtil::$generalTerms['CMD_EDIT']; ?></a>
+					<br><br>
+					<div id='doctor_ofield_summary'>
+						<?php $page_elems->getDoctorRegistrationFieldsSummary($doctor_lab_config); ?>
+					</div>
+					
+					<div id='doctor_ofield_form_div' style='display:none;'>
+						<form id='doctor_otherfields_form' name='doctor_otherfields_form' action='ajax/doctor_otherfields_update.php' method='post'>
+							<input type='hidden' name='lab_config_id' value='<?php echo $lab_config->id; ?>'></input>
+							<?php $page_elems->getDoctorRegistrationFieldsForm($doctor_lab_config); ?>
+							<br>
+							<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='submit_otherDoctorfields()'/>
+							&nbsp;&nbsp;
+							<span id='otherDoctorfields_progress' style='display:none;'>
+								<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+							</span>
+						</form>
+					</div>
+				</div>
+
+				<div class='right_pane' id='target_tat_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#Tests_config'>Page Help</a></p>
+					<b><?php echo LangUtil::$pageTerms['MENU_TAT']; ?></b>
+					| <a href='javascript:toggletatdivs();' id='toggletat_link'><?php echo LangUtil::$generalTerms['CMD_EDIT']; ?></a>
+					<br><br>
+					<div id='tat_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					
+					<div id='goal_tat_list'>
+						<?php $page_elems->getGoalTatSummary($lab_config_id); ?>
+					</div>
+					
+					<form id='goal_tat_form' style='display:none;' action='ajax/target_tat_update.php' method='post'>
+						<input type='hidden' name='lab_config_id' value='<?php echo $lab_config_id; ?>'></input>
+						<?php $page_elems->getGoalTatForm($lab_config_id); ?>
+						<br>
+						<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='submit_goal_tat()' />
+						&nbsp;&nbsp;
+						<span id='tat_progress_spinner' style='display:none;'>
+							<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+						</span>
+					</form>
+				</div>
+
+				<div class='right_pane' id='agg_report_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#IR_rc'>Page Help</a></p>
+					<b><?php echo LangUtil::$pageTerms['MENU_INFECTION']; ?></b>
+					| <a href='javascript:toggle_disease_report();' id='agg_edit_link'><?php echo LangUtil::$generalTerms['CMD_EDIT']; ?></a>
+					<br><br>
+					<div id='agg_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					
+					<div id='agg_report_summary'>
+						<?php $page_elems->getAggregateReportSummary($lab_config); ?>
+					</div>
+					
+					<div id='agg_report_form_div' style='display:none;'>
+						<form id='agg_report_form' name='agg_report_form' action='ajax/agg_report_update.php' method='post'>
+							<input type='hidden' name='lab_config_id' value='<?php echo $lab_config->id; ?>'></input>
+							<?php $page_elems->getAggregateReportForm($lab_config); ?>
+							<br>
+							<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='agg_checkandsubmit()'/>
+							&nbsp;&nbsp;
+							<input type='button' value='Preview' onclick='agg_preview()'/>
+							&nbsp;&nbsp;
+							<span id='agg_progress_spinner' style='display:none;'>
+								<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+							</span>
+						</form>
+						<form id='agg_preview_form' action='report_disease_preview.php' method='post' target='_blank' style='display:none;'></form>
+					</div>
+				</div>
+
+				<div class='right_pane' id='grouped_count_div' style='display:none;margin-left:10px;'>
+					<b>Test/Specimen Grouped Reports</b>
+					| <a href='javascript:toggle_grouped_count_report();' id='grouped_count_edit_link'><?php echo LangUtil::$generalTerms['CMD_EDIT']; ?></a>
+					<br><br>
+					<div id='grouped_count_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					
+					<div id='grouped_count_report_summary'>
+						<?php $page_elems->getGroupedCountReportSummary($lab_config); ?>
+					</div>
+					
+					<div id='grouped_count_report_form_div' style='display:none;'>
+						<form id='grouped_count_report_form' name='grouped_count_report_form' action='ajax/grouped_count_update.php' method='post'>
+							<input type='hidden' name='lab_config_id' value='<?php echo $lab_config->id; ?>'></input>
+							<?php $page_elems->getGroupedCountReportForm($lab_config); ?>
+							<br>
+							<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='grouped_checkandsubmit()'/>
+							&nbsp;&nbsp;
+							<span id='grouped_count_progress_spinner' style='display:none;'>
+								<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+							</span>
+						</form>
+					</div>
+				</div>
+
+				<div class='right_pane' id='report_config_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#DRS_rc'>Page Help</a></p>
+					<b><?php echo LangUtil::$pageTerms['MENU_REPORTCONFIG']; ?></b>
+					<br><br>
+					<div id='report_config_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					<br>
+					Select Report Type: 
+					<select name='report_type11' id='report_type11' onchange='fetch_report_summary()'>
+						<option value='1'><?php echo LangUtil::$generalTerms['PATIENT_REPORT']; ?></option>
+						<option value='2'>Daily Log - Patient</option>
+						<option value='3'>Daily Log - Specimen</option>
+					</select>
+					&nbsp;&nbsp;
+					<span id='report_config_fetch_progress' style='display:none;'>
+						<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_FETCHING']); ?>
+					</span>
+					<br><br>
+					<div id='report_config_content'></div>
+				</div>
+
+				<div class='right_pane' id='toggle_test_reports_div' style='display:none;margin-left:10px;'>
+					<b><?php echo LangUtil::$pageTerms['MENU_TOGGLE_TEST_REPORTS']; ?></b>
+					<br><br>
+					<div id='toggle_test_reports_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					<br>
+					<form id='toggle_test_reports_form' name='toggle_test_reports_form' action='ajax/toggle_test_reports_update.php' method='post'>
+						<input type='hidden' name='lab_config_id' value='<?php echo $lab_config->id; ?>'></input>
+						<input type='hidden' id='test_id_left' name='test_id_left' value=''></input>
+						<input type='hidden' id='test_id_right' name='test_id_right' value=''></input>
+						<?php $page_elems->getToggleTestReportsForm($lab_config); ?>
+						<br><br>
+						<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='submit_toggle_test_reports_form()'/>
+						&nbsp;&nbsp;
+						<span id='toggle_test_reports_submit_progress' style='display:none;'>
+							<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+						</span>
+					</form>
+				</div>
+
+				<div class='right_pane' id='test_report_config_div' style='display:none;margin-left:10px;'>
+					<b><?php echo LangUtil::$pageTerms['MENU_TEST_REPORT_CONFIGURATION']; ?></b>
+					<br><br>
+					<div id='test_agg_report_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					<br>
+					Select Test Type:
+					<?php $page_elems->getTestTypesSelect($lab_config->id, 'select_test_for_config', 'fetch_test_report_config_summary()'); ?>
+					&nbsp;&nbsp;
+					<span id='test_report_config_fetch_progress' style='display:none;'>
+						<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_FETCHING']); ?>
+					</span>
+					<br><br>
+					<div id='test_agg_report_config_summary'></div>
+					<div id='test_agg_report_form_div' style='display:none;'></div>
+				</div>
+
+				<div class='right_pane' id='worksheet_config_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#WS_rc'>Page Help</a></p>
+					<b><?php echo LangUtil::$pageTerms['MENU_WORKSHEETCONFIG']; ?></b>
+					<br><br>
+					<div id='worksheet_config_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					<br>
+					Select Lab Section:
+					<select name='cat_code12' id='cat_code12'>
+						<option value='0'>All Sections</option>
+						<?php $page_elems->getTestCategoriesSelect($lab_config->id); ?>
+					</select>
+					&nbsp;&nbsp;
+					Test Type:
+					<select name='test_type12' id='test_type12' onchange='fetch_worksheet_summary()'>
+						<option value='0'>Select Test Type...</option>
+					</select>
+					&nbsp;&nbsp;
+					<span id='worksheet_fetch_progress' style='display:none;'>
+						<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_FETCHING']); ?>
+					</span>
+					<br><br>
+					<div id='worksheet_config_content'></div>
+				</div>
+
+				<div class='right_pane' id='patient_fields_config_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#PFO'>Page Help</a></p>
+					<b>Order Patient Fields on Report</b>
+					<br><br>
+					<div id='patient_fields_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					<br>
+					<!-- Fix 2: Corrected patient_fields_order_from to patient_fields_order_form -->
+					<form id='patient_fields_order_form' name='patient_fields_order_form' action='ajax/patient_fields_order_update.php' method='post'>
+						<input type='hidden' name='lab_config_id' value='<?php echo $lab_config->id; ?>'></input>
+						<input type='hidden' id='p_fields_left' name='p_fields_left' value=''></input>
+						<input type='hidden' id='o_fields_left' name='o_fields_left' value=''></input>
+						<?php $page_elems->getPatientFieldsOrderForm($lab_config); ?>
+						<br><br>
+						<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='submit_ordered_fields_form()'/>
+						&nbsp;&nbsp;
+						<span id='ordered_fields_submit_progress' style='display:none;'>
+							<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+						</span>
+					</form>
+				</div>
+
+				<div class='right_pane' id='batch_results_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#BRC'>Page Help</a></p>
+					<b><?php echo LangUtil::$pageTerms['Results']; ?></b>
+					<br><br>
+					<div id='batch_results_fields_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					<br>
+					<form id='batch_results_form' name='batch_results_form' action='ajax/batch_results_fields_update.php' method='post'>
+						<input type='hidden' name='lab_config_id' value='<?php echo $lab_config->id; ?>'></input>
+						<?php $page_elems->getBatchResultsFieldsForm($lab_config); ?>
+						<br><br>
+						<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='submit_batch_results_fields_form()'/>
+						&nbsp;&nbsp;
+						<span id='batch_results_fields_submit_progress' style='display:none;'>
+							<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+						</span>
+					</form>
+				</div>
+
+				<div class='right_pane' id='language_div' style='display:none;margin-left:10px;'>
+					<b><?php echo LangUtil::getPageTerm("MODIFYLANG"); ?></b>
+					<br><br>
+					<form id='language_form' name='language_form' action='ajax/language_update.php' method='post'>
+						<input type='hidden' name='lab_config_id' value='<?php echo $lab_config->id; ?>'></input>
+						Select Default Language:
+						<select name='locale' id='locale'>
+							<option value='en' <?php if(isset($_SESSION['locale']) && $_SESSION['locale']=='en') echo "selected"; ?>>English</option>
+							<option value='fr' <?php if(isset($_SESSION['locale']) && $_SESSION['locale']=='fr') echo "selected"; ?>>French</option>
+							<option value='es' <?php if(isset($_SESSION['locale']) && $_SESSION['locale']=='es') echo "selected"; ?>>Spanish</option>
+						</select>
+						<br><br>
+						<input type='submit' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>'/>
+					</form>
+				</div>
+
+				<div class='right_pane' id='network_setup_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#SetupNet'>Page Help</a></p>
+					<b>Setup Local Network</b>
+					<br><br>
+					Configuration file updated. You can access BLIS from other devices on the local network using the server IP address.
+				</div>
+
+				<div class='right_pane' id='dhims2_config_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#DHIMS2INFO'>Page Help</a></p>
+					<b>DHIMS 2 Configuration</b>
+					<br><br>
+					<div id='DHIMS2_summary_div'>
+						<?php $page_elems->getDHIMS2Summary($lab_config); ?>
+					</div>
+				</div>
+
+				<div class='right_pane' id='analyzer_setup_config_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#analyzer_setup_INFO'>Page Help</a></p>
+					<b>Interfaced Equipment</b>
+					<br><br>
+					<?php $page_elems->getInterfacedEquipmentSummary($lab_config); ?>
+				</div>
+
+				<div class='right_pane' id='backup_revert_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#Revert'>Page Help</a></p>
+					<b><?php echo LangUtil::$pageTerms['MENU_BACKUP_REVERT']; ?></b>
+					<br><br>
+					<div id='revert_done_msg' class='clean-orange' style='display:none;width:350px;'>
+						Database restored successfully.
+					</div>
+					<div id='backup_revert_msg' class='clean-error' style='display:none;width:350px;'></div>
+					<br>
+					<form id='backup_form' action='export_data.php' method='post'>
+						<input type='hidden' name='id' value='<?php echo $lab_config->id; ?>'></input>
+						<input type='button' value='Backup Data' onclick='backup_data()'/>
+					</form>
+					<br><br>
+					<form id='backup_revert_form' action='ajax/upload_backup.php' method='post' enctype='multipart/form-data'>
+						<input type='hidden' name='lid' value='<?php echo $lab_config->id; ?>'></input>
+						<b>Restore Database Backup</b><br>
+						Select File (.sql / .zip): 
+						<input type='file' name='backup_file' id='backup_file'/>
+						<br><br>
+						<input type='button' value='Restore' onclick='backup_revert_submit()'/>
+						&nbsp;&nbsp;
+						<span id='backup_revert_progress' style='display:none;'>
+							<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+						</span>
+					</form>
+				</div>
+
+				<div class='right_pane' id='key_management_div' style='display:none;margin-left:10px;'>
+					<p style="text-align: right;"><a rel='facebox' href='#Keymgmt'>Page Help</a></p>
+					<b><?php echo LangUtil::$pageTerms['MENU_KEY_MANAGEMENT']; ?></b>
+					<br><br>
+					<div id='container'></div>
+					<div id='container1' style='display:none;'>
+						<form id='form_key' enctype='multipart/form-data'>
+							Lab Name: <input type='text' id='lab_name' name='lab_name'/><br><br>
+							Public Key: <input type='file' id='pub_key' name='pub_key'/><br><br>
+							<input type='submit' value='Upload Key'/>
+							<input type='button' value='Cancel' onclick='hideForm()'/>
+						</form>
+					</div>
+				</div>
+
+				<div class='right_pane' id='update_database_div' style='display:none;margin-left:10px;'>
+					<b>Update Data</b>
+					<br><br>
+					<form id='update_database_form' action='ajax/update_database.php' method='post'>
+						<input type='hidden' name='lid' value='<?php echo $lab_config->id; ?>'></input>
+						Click submit to perform database schema updates.
+						<br><br>
+						<input type='button' value='Update' onclick='update_database_submit()'/>
+						&nbsp;&nbsp;
+						<span id='update_database_progress' style='display:none;'>
+							<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+						</span>
+					</form>
+				</div>
+
+				<div class='right_pane' id='import_config_div' style='display:none;margin-left:10px;'>
+					<b>Import Configuration</b>
+					<br><br>
+					<form id='import_config_form' action='ajax/import_config.php' method='post' enctype='multipart/form-data'>
+						<input type='hidden' name='lid' value='<?php echo $lab_config->id; ?>'></input>
+						Select configuration file to import (.xml/.json):
+						<input type='file' name='config_file' />
+						<br><br>
+						<input type='submit' value='Import Configuration'/>
+					</form>
+				</div>
+
+				<div class='right_pane' id='misc_div' style='display:none;margin-left:10px;'>
+					<b><?php echo LangUtil::$pageTerms['MENU_GENERAL']; ?></b>
+					<br><br>
+					<div id='misc_errormsg' class='clean-error' style='display:none;width:350px;'></div>
+					<div id='misc_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					<form id='misc_form' name='misc_form' action='ajax/lab_config_update.php' method='post'>
+						<input type='hidden' name='id' value='<?php echo $lab_config->id; ?>'></input>
+						Name: <input type='text' name='name' id='name9' value='<?php echo $lab_config->name; ?>'/><br><br>
+						Location: <input type='text' name='location' id='loc9' value='<?php echo $lab_config->location; ?>'/><br><br>
+						<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='misc_checkandsubmit()'/>
+						&nbsp;&nbsp;
+						<span id='misc_progress' style='display:none;'>
+							<?php $page_elems->getProgressSpinner(LangUtil::$generalTerms['CMD_SUBMITTING']); ?>
+						</span>
+					</form>
+				</div>
+
+				<div class='right_pane' id='change_admin_div' style='display:none;margin-left:10px;'>
+					<b><?php echo LangUtil::$pageTerms['MENU_MGR']; ?></b>
+					<br><br>
+					<div id='admin_msg' class='clean-orange' style='display:none;width:350px;'></div>
+					Select Manager/Admin User:
+					<select name='lab_admin' id='lab_admin'>
+						<?php $page_elems->getAdminUsersSelect($lab_config); ?>
+					</select>
+					<br><br>
+					<input type='button' value='<?php echo LangUtil::$generalTerms['CMD_SUBMIT']; ?>' onclick='change_admin()'/>
+				</div>
+
+				<div class='right_pane' id='del_config_div' style='display:none;margin-left:10px;'>
+					<b><?php echo LangUtil::$pageTerms['MENU_DEL']; ?></b>
+					<br><br>
+					<span class='clean-error'>
+						Warning: Deleting this laboratory configuration cannot be undone.
+					</span>
+					<br><br>
+					<input type='button' value='Delete Configuration' onclick='if(confirm("Are you sure you want to delete this configuration?")) delete_config();'/>
+				</div>
+
+			</td>
+		</tr>
+	</tbody>
+</table>
+
+<!-- jQuery UI Reordering Dialogs -->
+<div id="dialog-form-patients" title="Reorder Patient Fields" style="display:none;">
+    <p class="validateTips">Drag and drop fields to reorder them on patient registration forms.</p>
+    <ul id="sortablePatients" class="sortable-list">
+        <?php
+        // Fix 3: Support both potential variable spellings
+        $patients_list = isset($field_ordering_patients) ? $field_ordering_patients : (isset($field_odering_patients) ? $field_odering_patients : array());
+        if (!empty($patients_list)) {
+            foreach ($patients_list as $field) {
+                echo "<li><span class='drag-handle'>&#x2630;</span> ".$field['field_name']."</li>";
+            }
+        }
+        ?>
+    </ul>
+</div>
+
+<div id="dialog-form-specimen" title="Reorder Specimen Fields" style="display:none;">
+    <p class="validateTips">Drag and drop fields to reorder them on specimen entry forms.</p>
+    <ul id="sortableSpecimen" class="sortable-list">
+        <?php
+        $specimen_list = isset($field_ordering_specimen) ? $field_ordering_specimen : (isset($field_odering_specimen) ? $field_odering_specimen : array());
+        if (!empty($specimen_list)) {
+            foreach ($specimen_list as $field) {
+                echo "<li><span class='drag-handle'>&#x2630;</span> ".$field['field_name']."</li>";
+            }
+        }
+        ?>
+    </ul>
+</div>
+
+<?php include("includes/footer.php"); ?>
